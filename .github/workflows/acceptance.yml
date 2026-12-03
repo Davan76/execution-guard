@@ -1,0 +1,24 @@
+name: acceptance
+# Verifier-owned acceptance tests for D3-D6 (see acceptance/SPEC.md).
+# Red = not accepted. Intentionally NOT a required check, so it reports state without blocking unrelated merges.
+on:
+  push:
+  pull_request:
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash  # -eo pipefail: a failing test must fail the job
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run acceptance tests
+        run: python -m unittest discover -s acceptance -v 2>&1 | tee acceptance-log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-evidence
+          path: acceptance-log.txt
