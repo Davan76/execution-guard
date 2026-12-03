@@ -2,6 +2,18 @@
 import sqlite3, json, hashlib, subprocess, time, argparse
 from pathlib import Path
 
+def strict_json(raw):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError('duplicate JSON key: ' + key)
+            result[key] = value
+        return result
+    def constant(value):
+        raise ValueError('nonstandard JSON constant: ' + value)
+    return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+
 def release(code, data):
     return (type(code) is int and code == 0 and isinstance(data, dict)
             and data.get('status') == 'pass' and data.get('degraded') is False
@@ -73,7 +85,7 @@ class Guard:
             except KeyboardInterrupt:
                 error = 'interrupted'
                 interrupted = True
-            try: data=json.loads(out)
+            try: data=strict_json(out)
             except (ValueError,UnicodeError): data=None
             if artifact_path is not None:
                 ok = artifact_sha is not None and (not asr or release(code, data))
