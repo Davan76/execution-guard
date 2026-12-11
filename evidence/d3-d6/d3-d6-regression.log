@@ -1,0 +1,37 @@
+Python 3.13.17
+start=2026-12-11T02:38:17.460Z
+python -m unittest discover -v
+--- stdout ---
+
+--- stderr ---
+test_asr_degraded (test_execution_guard_v04.Tests.test_asr_degraded) ... ok
+test_changed_txt_contract_requires_new_id (test_execution_guard_v04.Tests.test_changed_txt_contract_requires_new_id) ... ok
+test_cli_exit_code_for_pending_and_nothing_to_run (test_execution_guard_v04.Tests.test_cli_exit_code_for_pending_and_nothing_to_run) ... ok
+test_cli_exit_code_matches_verdict (test_execution_guard_v04.Tests.test_cli_exit_code_matches_verdict) ... ok
+test_empty (test_execution_guard_v04.Tests.test_empty) ... ok
+test_fallback_and_persistence (test_execution_guard_v04.Tests.test_fallback_and_persistence) ... ok
+test_interruption_remains_pending_after_reopen (test_execution_guard_v04.Tests.test_interruption_remains_pending_after_reopen) ... ok
+test_preexisting_txt_is_not_accepted (test_execution_guard_v04.Tests.test_preexisting_txt_is_not_accepted) ... ok
+test_release (test_execution_guard_v04.Tests.test_release) ... ok
+test_revocation (test_execution_guard_v04.Tests.test_revocation) ... ok
+test_success_message_without_txt (test_execution_guard_v04.Tests.test_success_message_without_txt) ... ok
+test_timeout (test_execution_guard_v04.Tests.test_timeout) ... ok
+test_txt_content_mismatch (test_execution_guard_v04.Tests.test_txt_content_mismatch) ... ok
+test_txt_demo_with_actual_file (test_execution_guard_v04.Tests.test_txt_demo_with_actual_file) ... ok
+test_unauthorized (test_execution_guard_v04.Tests.test_unauthorized) ... ok
+test_duplicate (test_json_strictness.Delta.test_duplicate) ... ok
+test_infinity (test_json_strictness.Delta.test_infinity) ... ok
+test_list_duplicate (test_json_strictness.Delta.test_list_duplicate) ... ok
+test_nan (test_json_strictness.Delta.test_nan) ... ok
+test_negative_infinity (test_json_strictness.Delta.test_negative_infinity) ... ok
+test_nested_duplicate (test_json_strictness.Delta.test_nested_duplicate) ... ok
+test_valid (test_json_strictness.Delta.test_valid) ... ok
+test_valid_nested (test_json_strictness.Delta.test_valid_nested) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 8.414s
+
+OK
+
+exit=0
+end=2026-12-11T02:38:26.585Z
