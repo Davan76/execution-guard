@@ -6,12 +6,18 @@ from pathlib import Path
 from unittest.mock import patch
 from execution_guard_v04 import Guard,release
 
+KEY = b't' * 32
+AUTH = {'principal': 'user', 'secret': 'fixture-user'}
+GUARD_CONFIG = {'evidence_key': KEY, 'credentials': {'user': AUTH['secret']}}
+
 def cmd(s): return [sys.executable,'-c',s]
 class Tests(unittest.TestCase):
  def setUp(self):
+  self.enterContext(patch.dict(os.environ, GUARD_EVIDENCE_KEY=KEY.hex(),
+                               GUARD_USER_SECRET=AUTH['secret']))
   self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup); self.db=Path(self.tmp.name)/'guard.db'
  def make_guard(self, allowed, **kwargs):
-  guard = Guard(self.db, allowed, **kwargs)
+  guard = Guard(self.db, allowed, **GUARD_CONFIG, **kwargs)
   self.addCleanup(guard.db.close)
   return guard
  def test_release(self):
@@ -21,17 +27,17 @@ class Tests(unittest.TestCase):
   for k in good: self.assertFalse(release(0,{x:y for x,y in good.items() if x!=k}))
   self.assertFalse(release(False,good)); self.assertFalse(release(1,good))
  def test_fallback_and_persistence(self):
-  a,b=cmd('raise SystemExit(1)'),cmd('print(42)'); g=self.make_guard([a,b]); g.add('a',a); g.add('b',b); r=g.run(); self.assertEqual(r['task'],'b'); self.assertEqual(r['sha256'],hashlib.sha256(('42'+os.linesep).encode()).hexdigest()); g.db.close(); g=self.make_guard([a,b]); self.assertTrue(g.run()['notify']); self.assertFalse(g.run()['notify'])
+  a,b=cmd('raise SystemExit(1)'),cmd('print(42)'); g=self.make_guard([a,b]); g.add('a',a); g.add('b',b); r=g.run(**AUTH); self.assertEqual(r['task'],'b'); self.assertEqual(r['sha256'],hashlib.sha256(('42'+os.linesep).encode()).hexdigest()); g.db.close(); g=self.make_guard([a,b]); self.assertTrue(g.run(**AUTH)['notify']); self.assertFalse(g.run(**AUTH)['notify'])
  def test_empty(self):
-  a=cmd('pass'); g=self.make_guard([a]); g.add('a',a); self.assertEqual(g.run()['state'],'EXHAUSTED'); self.assertEqual(g.db.execute('SELECT state FROM tasks').fetchone()[0],'FAILED')
+  a=cmd('pass'); g=self.make_guard([a]); g.add('a',a); self.assertEqual(g.run(**AUTH)['state'],'EXHAUSTED'); self.assertEqual(g.db.execute('SELECT state FROM tasks').fetchone()[0],'FAILED')
  def test_revocation(self):
-  a=cmd('print(1)'); g=self.make_guard([a]); g.add('a',a); g.revoke(); self.assertEqual(g.run()['state'],'REVOKED'); self.assertEqual(g.db.execute('SELECT count(*) FROM evidence').fetchone()[0],0)
+  a=cmd('print(1)'); g=self.make_guard([a]); g.add('a',a); g.revoke(**AUTH); self.assertEqual(g.run(**AUTH)['state'],'REVOKED'); self.assertEqual(g.db.execute('SELECT count(*) FROM evidence').fetchone()[0],0)
  def test_unauthorized(self):
   g=self.make_guard([]); self.assertRaises(PermissionError,g.add,'a',cmd('print(1)'))
  def test_asr_degraded(self):
-  a=cmd('print(\'{"status":"pass","degraded":true,"passed":true}\')'); g=self.make_guard([a]); g.add('a',a,True); self.assertEqual(g.run()['state'],'EXHAUSTED')
+  a=cmd('print(\'{"status":"pass","degraded":true,"passed":true}\')'); g=self.make_guard([a]); g.add('a',a,True); self.assertEqual(g.run(**AUTH)['state'],'EXHAUSTED')
  def test_timeout(self):
-  a,b=cmd('import time;time.sleep(10)'),cmd('print(1)'); g=self.make_guard([a,b],timeout=3); g.add('a',a);g.add('b',b);self.assertEqual(g.run()['task'],'b');self.assertEqual(g.db.execute('SELECT error FROM evidence ORDER BY id').fetchone()[0],'timeout')
+  a,b=cmd('import time;time.sleep(10)'),cmd('print(1)'); g=self.make_guard([a,b],timeout=3); g.add('a',a);g.add('b',b);self.assertEqual(g.run(**AUTH)['task'],'b');self.assertEqual(g.db.execute('SELECT error FROM evidence ORDER BY id').fetchone()[0],'timeout')
 
  def run_txt_demo(self, script, *, preexisting=False):
   output = self.db.with_suffix('.txt')
@@ -113,22 +119,22 @@ class Tests(unittest.TestCase):
   for signal, state in ((KeyboardInterrupt, 'INTERRUPTED'), (SystemExit, 'RUNNING')):
    with self.subTest(signal=signal), tempfile.TemporaryDirectory() as directory:
     db = Path(directory) / 'guard.db'
-    guard = Guard(db, [command])
+    guard = Guard(db, [command], **GUARD_CONFIG)
     try:
      guard.add('txt', command, artifact={
       'path': str(db.with_suffix('.txt')), 'expected_text': 'verified\n',
      })
      with patch('execution_guard_v04.subprocess.run', side_effect=signal):
       if signal is KeyboardInterrupt:
-       self.assertEqual(guard.run()['state'], 'INTERRUPTED')
+       self.assertEqual(guard.run(**AUTH)['state'], 'INTERRUPTED')
       else:
        with self.assertRaises(SystemExit):
-        guard.run()
+        guard.run(**AUTH)
     finally:
      guard.db.close()
-    reopened = Guard(db, [command])
+    reopened = Guard(db, [command], **GUARD_CONFIG)
     try:
-     self.assertEqual(reopened.run(), {'state': 'PENDING', 'tasks': {'txt': state}, 'notify': False})
+     self.assertEqual(reopened.run(**AUTH), {'state': 'PENDING', 'tasks': {'txt': state}, 'notify': False})
     finally:
      reopened.db.close()
 

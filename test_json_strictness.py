@@ -8,9 +8,10 @@ class Delta(unittest.TestCase):
     def check(self, payload, expected):
         with tempfile.TemporaryDirectory() as d:
             cmd = [sys.executable, '-c', f'print({payload!r})']
-            g = Guard(Path(d) / 'guard.db', [cmd])
+            g = Guard(Path(d) / 'guard.db', [cmd], evidence_key=b't' * 32,
+                      credentials={'user': 'fixture-user'})
             try:
-                g.add('a', cmd, True); g.run()
+                g.add('a', cmd, True); g.run(principal='user', secret='fixture-user')
                 self.assertEqual(g.db.execute('SELECT state FROM tasks').fetchone()[0], expected)
             finally:
                 g.db.close()

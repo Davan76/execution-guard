@@ -1,0 +1,30 @@
+Python 3.13.17
+start=2026-12-11T02:38:26.586Z
+python -m unittest discover -s acceptance -v
+--- stdout ---
+
+--- stderr ---
+test_different_key_rejected (test_acceptance_d3_d6.D3Evidence.test_different_key_rejected) ... ok
+test_forged_stdout_with_recomputed_sha_rejected (test_acceptance_d3_d6.D3Evidence.test_forged_stdout_with_recomputed_sha_rejected) ... ok
+test_missing_key_fails_closed (test_acceptance_d3_d6.D3Evidence.test_missing_key_fails_closed) ... ok
+test_tampered_exit_code_rejected (test_acceptance_d3_d6.D3Evidence.test_tampered_exit_code_rejected) ... ok
+test_tampered_stdout_rejected (test_acceptance_d3_d6.D3Evidence.test_tampered_stdout_rejected) ... ok
+test_untampered_verifies (test_acceptance_d3_d6.D3Evidence.test_untampered_verifies) ... ok
+test_revoke_requires_valid_credentials (test_acceptance_d3_d6.D4Identity.test_revoke_requires_valid_credentials) ... ok
+test_secrets_not_stored_in_plaintext (test_acceptance_d3_d6.D4Identity.test_secrets_not_stored_in_plaintext) ... ok
+test_unauthenticated_run_changes_nothing (test_acceptance_d3_d6.D4Identity.test_unauthenticated_run_changes_nothing) ... ok
+test_fake_or_foreign_or_failed_evidence_is_a_strike (test_acceptance_d3_d6.D5Takeover.test_fake_or_foreign_or_failed_evidence_is_a_strike) ... ok
+test_lead_cannot_give_up_and_only_user_transfers (test_acceptance_d3_d6.D5Takeover.test_lead_cannot_give_up_and_only_user_transfers) ... ok
+test_only_lead_may_report (test_acceptance_d3_d6.D5Takeover.test_only_lead_may_report) ... ok
+test_strikes_persist_and_are_per_agent_task (test_acceptance_d3_d6.D5Takeover.test_strikes_persist_and_are_per_agent_task) ... ok
+test_three_strikes_transfer_to_lead (test_acceptance_d3_d6.D5Takeover.test_three_strikes_transfer_to_lead) ... ok
+test_verified_progress_resets (test_acceptance_d3_d6.D5Takeover.test_verified_progress_resets) ... ok
+test_manifest_matches_repo (test_acceptance_d3_d6.D6SingleTestSet.test_manifest_matches_repo) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 19.848s
+
+OK
+
+exit=0
+end=2026-12-11T02:38:46.966Z
